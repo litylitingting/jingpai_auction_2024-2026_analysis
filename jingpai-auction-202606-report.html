@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>京牌小客车司法处置 202606 期网页报告</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #172033;
+      --muted: #5b6475;
+      --border: #d9e0ea;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1400px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 28px 0 14px;
+      font-size: 22px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: #7b8496;
+      font-size: 13px;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stats-grid,
+    .grid-2,
+    .grid-3,
+    .summary-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .summary-grid { grid-template-columns: 1.4fr 0.9fr; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .card.soft {
+      background: var(--surface-soft);
+    }
+
+    .stat-card .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-card.warning .value { color: var(--warning); }
+    .stat-card.danger .value { color: var(--danger); }
+    .stat-card.success .value { color: var(--success); }
+
+    .insight-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    .pill-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .pill-card {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .pill-card .k {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .pill-card .v {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .pill-card .d {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e8edf3;
+      font-size: 14px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfdff;
+    }
+
+    .num { text-align: right; white-space: nowrap; }
+    .caption {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #7b8496;
+      line-height: 1.6;
+    }
+
+    .chart {
+      width: 100%;
+      height: 340px;
+    }
+
+    .chart.tall { height: 380px; }
+    .chart.small { height: 300px; }
+
+    .section {
+      margin-top: 8px;
+    }
+
+    .note-stack p {
+      margin: 0 0 12px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    @media (max-width: 1080px) {
+      .stats-grid,
+      .summary-grid,
+      .grid-2,
+      .grid-3,
+      .pill-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart,
+      .chart.tall,
+      .chart.small {
+        height: 300px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(100vw - 20px, 1400px);
+        padding-top: 16px;
+      }
+
+      .hero,
+      .card {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      h1 { font-size: 28px; }
+      h2 { font-size: 20px; }
+      .stat-card .value { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>京牌小客车司法处置 202606 期网页报告</h1>
+          <div class="subtitle">基于《京牌小客车司法处置第202606期_434辆_含详情.xlsx》整理，共分析 434 辆司法处置车辆。报告聚焦起拍价、违章、停车维修费用、品牌与颜色分布等维度，适合用于团队快速浏览和初筛。</div>
+          <div class="meta">数据来源：用户提供 Excel 明细表 · 分析口径：以起拍价、违章、停车维修费用、品牌与颜色等字段为主</div>
+        </div>
+        <div class="badge">可直接在外部浏览器打开</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="label">车辆总数</div>
+          <div class="value">434</div>
+        </div>
+        <div class="card stat-card">
+          <div class="label">起拍价均值</div>
+          <div class="value">¥95,415</div>
+        </div>
+        <div class="card stat-card">
+          <div class="label">起拍价中位数</div>
+          <div class="value">¥68,622</div>
+        </div>
+        <div class="card stat-card warning">
+          <div class="label">附加费用总额</div>
+          <div class="value">¥1,504,283</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-grid section">
+      <div class="card">
+        <h3>执行摘要</h3>
+        <div class="subtitle" style="margin-top:0">从价格分布、违章风险与附加成本三条主线看，本期车辆适合先做分层筛选，再决定是否逐车深看详情。</div>
+        <div class="pill-grid">
+          <div class="pill-card">
+            <div class="k">最集中价格带</div>
+            <div class="v">5-10万</div>
+            <div class="d">119 辆，占比 27.4%</div>
+          </div>
+          <div class="pill-card">
+            <div class="k">最常见品牌</div>
+            <div class="v">奥迪</div>
+            <div class="d">58 辆，占比 13.4%</div>
+          </div>
+          <div class="pill-card">
+            <div class="k">最常见颜色</div>
+            <div class="v">黑色</div>
+            <div class="d">215 辆，占比 49.5%</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="callout"><strong>快速判断：</strong>本报告已做成标准 HTML 页面，不依赖 Cursor，可直接发给团队在浏览器中查看。</div>
+        <div class="card">
+          <h3>核心结论</h3>
+          <ol class="insight-list">
+            <li>本期共 434 辆司法处置京牌小客车，起拍价均值约 9.54 万元，中位数约 6.86 万元，价格分布明显右偏。</li>
+            <li>低价车占比较高，3 万元以下 88 辆，5-10 万元区间最多，共 119 辆，说明主流供给集中在中低价位。</li>
+            <li>违章风险分化明显，241 辆为零违章，但也存在少量高风险车辆，最高单车 67 起违章、罚款 1.03 万元。</li>
+            <li>停车/维修附加费用合计约 150.43 万元，单车均值约 5853 元，部分车辆附加成本甚至超过 3 万元。</li>
+            <li>车辆以黑色、白色、灰色为主，品牌集中度较高，奥迪与奔驰系合计占据显著份额。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>关键指标</h2>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>指标</th><th class="num">数值</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>车辆总数</td><td class="num">434 辆</td><td>样本范围</td></tr>
+              <tr><td>起拍价均值</td><td class="num">¥95,415</td><td>整体价格水平</td></tr>
+              <tr><td>起拍价中位数</td><td class="num">¥68,622</td><td>典型成交门槛参考</td></tr>
+              <tr><td>附加费用总额</td><td class="num">¥1,504,283</td><td>停车/维修等额外成本</td></tr>
+              <tr><td>零违章占比</td><td class="num">55.5%</td><td>低风险车辆占比</td></tr>
+              <tr><td>已查封占比</td><td class="num">84.1%</td><td>权利限制情况</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>风险速览</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>风险摘要</h3>
+          <div class="stats-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px;">
+            <div class="card stat-card success soft">
+              <div class="label">零违章车辆</div>
+              <div class="value">241 辆</div>
+              <div class="meta">占比 55.5%</div>
+            </div>
+            <div class="card stat-card warning soft">
+              <div class="label">已查封车辆</div>
+              <div class="value">365 辆</div>
+              <div class="meta">占比 84.1%</div>
+            </div>
+          </div>
+          <div class="card stat-card danger soft">
+            <div class="label">违章罚款总额</div>
+            <div class="value">¥200,220</div>
+            <div class="meta">单车均值 ¥461</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>违章次数分布</h3>
+          <div id="violationChart" class="chart small"></div>
+          <div class="caption">Source: Excel 明细表 · Metric: 违章次数分层统计</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>价格结构</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>起拍价区间分布</h3>
+          <div id="priceChart" class="chart"></div>
+          <div class="caption">Source: Excel 明细表 · Time range: 202606 期 · Metric: 各价格区间车辆数量</div>
+        </div>
+        <div class="card">
+          <h3>价格摘要</h3>
+          <div class="note-stack">
+            <p><strong>最低起拍价：</strong>¥20,000</p>
+            <p><strong>最高起拍价：</strong>¥401,434</p>
+            <p><strong>平均保证金：</strong>¥90,760</p>
+            <p>5-10 万元是最集中区间，说明本期可供选择车辆以中低价车为主，但也存在少量 30-40 万元级高值车辆。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>品牌与颜色</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Top 品牌数量</h3>
+          <div id="brandChart" class="chart tall"></div>
+          <div class="caption">Source: Excel 明细表 · Time range: 202606 期 · Metric: 各品牌车辆数量 Top 12</div>
+        </div>
+        <div class="card">
+          <h3>颜色构成</h3>
+          <div id="colorChart" class="chart"></div>
+          <div class="caption">Source: Excel 明细表 · Time range: 202606 期 · Metric: 颜色占比</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>车辆使用与权利状态</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>使用性质</h3>
+          <div id="usageChart" class="chart small"></div>
+          <div class="caption">Source: Excel 明细表 · Metric: 使用性质占比</div>
+        </div>
+        <div class="card">
+          <h3>抵押状态</h3>
+          <div id="mortgageChart" class="chart small"></div>
+          <div class="caption">Source: Excel 明细表 · Metric: 抵押状态占比</div>
+        </div>
+        <div class="card">
+          <h3>查封状态</h3>
+          <div id="seizureChart" class="chart small"></div>
+          <div class="caption">Source: Excel 明细表 · Metric: 查封状态占比</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>违章与附加费用风险</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>附加成本摘要</h3>
+          <div class="note-stack">
+            <p><strong>附加费用总额：</strong>¥1,504,283</p>
+            <p><strong>单车平均附加费用：</strong>¥5,853</p>
+            <p><strong>平均违章次数：</strong>3.16 次</p>
+            <p>除起拍价外，停车费、维修费、违章罚款会显著拉高综合持有成本，尤其是高附加费用车辆需要重点甄别。</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>主流品牌平均起拍价</h3>
+          <div id="priceByBrandChart" class="chart"></div>
+          <div class="caption">Source: Excel 明细表 · Metric: 样本量较大的品牌平均起拍价</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>重点车辆清单</h2>
+      <div class="card" style="margin-bottom:16px;">
+        <h3>高违章风险车辆 Top 10</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>车牌</th><th>车辆</th><th class="num">违章次数</th><th class="num">扣分</th><th class="num">罚款</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>京N8WK36</td><td>京N8WK36奥迪牌WAURGB4H黑色小型汽车</td><td class="num">67</td><td class="num">111</td><td class="num">¥10,300</td></tr>
+              <tr><td>京NGK817</td><td>京NGK817东风日产牌DFL7162VANH6灰色小型汽车</td><td class="num">45</td><td class="num">15</td><td class="num">¥6,850</td></tr>
+              <tr><td>京NU00S8</td><td>京NU00S8梅赛德斯-奔驰WDDUG6HB黑色小型汽车</td><td class="num">45</td><td class="num">12</td><td class="num">¥5,900</td></tr>
+              <tr><td>京QE3T09</td><td>京QE3T09奥迪WAUAGD4L黑色小型汽车</td><td class="num">41</td><td class="num">41</td><td class="num">¥6,800</td></tr>
+              <tr><td>京NGH128</td><td>京NGH128梅赛德斯-奔驰牌WDDUG6CB黑色小型汽车</td><td class="num">35</td><td class="num">32</td><td class="num">¥4,150</td></tr>
+              <tr><td>京Q0Z9Y6</td><td>京Q0Z9Y6奥迪牌FV7251FBCBG黑色小型汽车</td><td class="num">33</td><td class="num">3</td><td class="num">¥4,900</td></tr>
+              <tr><td>京GUY765</td><td>京GUY765大切诺基牌1C4RJFJG黑色小型汽车</td><td class="num">32</td><td class="num">15</td><td class="num">¥3,900</td></tr>
+              <tr><td>京JAG087</td><td>京JAG087沃尔沃牌VCD7204C32黑色小型汽车</td><td class="num">32</td><td class="num">22</td><td class="num">¥3,700</td></tr>
+              <tr><td>京N1UH17</td><td>京N1UH17梅赛德斯-奔驰牌BJ7204FEL白色小型汽车</td><td class="num">30</td><td class="num">6</td><td class="num">¥3,800</td></tr>
+              <tr><td>京N5D5E7</td><td>京N5D5E7梅赛德斯-奔驰牌WDDUG6CB型号黑色小型汽车</td><td class="num">29</td><td class="num">55</td><td class="num">¥3,700</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3>高停车/维修费用车辆 Top 10</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>车牌</th><th>车辆</th><th class="num">附加费用</th><th class="num">起拍价</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>京N7R7Q7</td><td>京N7R7Q7奥迪牌WAUAGD4L黑色小型汽车</td><td class="num">¥43,346.6</td><td class="num">¥77,000</td></tr>
+              <tr><td>京AYS156</td><td>京AYS156梅赛德斯-奔驰WDDUG8FB黑色小型汽车</td><td class="num">¥38,066</td><td class="num">¥371,900</td></tr>
+              <tr><td>京QGJ318</td><td>京QGJ318艾力绅牌DHW6495R8CRE黑色小型汽车</td><td class="num">¥32,591</td><td class="num">¥103,867</td></tr>
+              <tr><td>京QL3C68</td><td>京QL3C68迈特威WV2D887H黑色小型汽车</td><td class="num">¥31,598</td><td class="num">¥60,500</td></tr>
+              <tr><td>京AF7310</td><td>京AF7310奥迪牌FV6481LAQDG白色小型汽车</td><td class="num">¥29,850</td><td class="num">¥196,200</td></tr>
+              <tr><td>京JT7711</td><td>京JT7711梅赛德斯-奔驰WDDNG8CB黑色小型汽车</td><td class="num">¥29,587</td><td class="num">¥136,000</td></tr>
+              <tr><td>京KK8128</td><td>京KK8128奥迪WAUAFB8T棕色小型汽车</td><td class="num">¥24,011</td><td class="num">¥50,000</td></tr>
+              <tr><td>京QE3T09</td><td>京QE3T09奥迪WAUAGD4L黑色小型汽车</td><td class="num">¥23,003.6</td><td class="num">¥77,699</td></tr>
+              <tr><td>京CAC056</td><td>京CAC056梅赛德斯-奔驰WDCDA6CB黑色小型汽车</td><td class="num">¥22,876</td><td class="num">¥153,130</td></tr>
+              <tr><td>京HGF559</td><td>京HGF559北京牌BJ2030F7VAH灰色小型汽车</td><td class="num">¥22,832</td><td class="num">¥57,990</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>高起拍价车辆 Top 10</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>车牌</th><th>车辆</th><th class="num">起拍价</th><th class="num">评估价</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>京AHK066</td><td>京AHK066埃尔法JTNGZ3DH白色小型汽车</td><td class="num">¥401,434</td><td class="num">¥401,434</td></tr>
+              <tr><td>京AC6666</td><td>京AC6666宾利欧陆飞驰SCBBE53W蓝色小型汽车</td><td class="num">¥398,176</td><td class="num">¥398,176</td></tr>
+              <tr><td>京FAS271</td><td>京FAS271陆地巡洋舰JTMHU01J白色小型汽车</td><td class="num">¥396,600</td><td class="num">¥396,600</td></tr>
+              <tr><td>京ASH994</td><td>京ASH994宝马牌WBADZ210红色小型汽车</td><td class="num">¥390,004</td><td class="num">¥390,004</td></tr>
+              <tr><td>京NN9428</td><td>京NN9428梅赛德斯-奔驰牌WDCDF5GE黑色小型汽车</td><td class="num">¥386,654</td><td class="num">¥386,654</td></tr>
+              <tr><td>京AEE823</td><td>京AEE823梅赛德斯-奔驰牌WDDUG5FB黑色小型汽车</td><td class="num">¥383,285</td><td class="num">¥383,285</td></tr>
+              <tr><td>京N59WZ8</td><td>京N59WZ8揽胜牌SALGA3VF黑色小型汽车</td><td class="num">¥375,951</td><td class="num">¥375,951</td></tr>
+              <tr><td>京AYS156</td><td>京AYS156梅赛德斯-奔驰WDDUG8FB黑色小型汽车</td><td class="num">¥371,900</td><td class="num">¥371,900</td></tr>
+              <tr><td>京NGN991</td><td>京NGN991梅德赛斯-奔驰WDDUX6HB黑色小型汽车</td><td class="num">¥370,860</td><td class="num">¥370,860</td></tr>
+              <tr><td>京PQV572</td><td>京PQV572陆地巡洋舰牌JTMHU01J白色小型汽车</td><td class="num">¥362,630</td><td class="num">¥362,630</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>品牌价值观察</h2>
+      <div class="card">
+        <div class="note-stack">
+          <p>奔驰系与宝马的平均起拍价整体高于奥迪、别克和大众系，说明豪华品牌溢价仍然明显。</p>
+          <p>奥迪虽然数量最多，但均价并不最高，意味着其供给覆盖了中高端多个价位层次。</p>
+          <p>帕萨特样本数量不少，但平均起拍价明显偏低，适合作为低预算竞拍者的重点筛选池。</p>
+          <p>真正决策时建议把品牌、违章、附加费用、查封状态联动看，而不是只盯起拍价。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const palette = ["#2563eb", "#0f766e", "#7c3aed", "#ea580c", "#dc2626", "#16a34a", "#ca8a04", "#0891b2", "#9333ea", "#475569", "#14b8a6", "#f97316"];
+    const bg = "#ffffff";
+    const text = "#172033";
+    const muted = "#5b6475";
+    const border = "#d9e0ea";
+
+    function createBar(id, categories, values, seriesName, opts = {}) {
+      const chart = echarts.init(document.getElementById(id));
+      chart.setOption({
+        animationDuration: 700,
+        color: opts.color ? [opts.color] : palette,
+        grid: { left: 40, right: 20, top: 24, bottom: 50, containLabel: true },
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+        xAxis: {
+          type: "category",
+          data: categories,
+          axisLabel: { color: muted, interval: 0, rotate: opts.rotate || 0 },
+          axisLine: { lineStyle: { color: border } }
+        },
+        yAxis: {
+          type: "value",
+          axisLabel: { color: muted, formatter: opts.yFormatter || "{value}" },
+          splitLine: { lineStyle: { color: "#edf1f6" } }
+        },
+        series: [{
+          name: seriesName,
+          type: "bar",
+          data: values,
+          barMaxWidth: 42,
+          itemStyle: { borderRadius: [8, 8, 0, 0] },
+          label: opts.showLabel ? { show: true, position: "top", color: text } : undefined
+        }]
+      });
+      return chart;
+    }
+
+    function createPie(id, data) {
+      const chart = echarts.init(document.getElementById(id));
+      chart.setOption({
+        animationDuration: 700,
+        color: palette,
+        tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" },
+        legend: { bottom: 0, textStyle: { color: muted } },
+        series: [{
+          type: "pie",
+          radius: ["42%", "72%"],
+          center: ["50%", "42%"],
+          avoidLabelOverlap: true,
+          label: { color: text, formatter: "{b}\n{d}%" },
+          labelLine: { length: 14, length2: 10 },
+          data
+        }]
+      });
+      return chart;
+    }
+
+    const charts = [];
+    charts.push(createBar("violationChart", ["0次", "1-2次", "3-5次", "6-10次", "10次以上"], [241, 85, 39, 29, 40], "车辆数量", { showLabel: true, color: "#dc2626" }));
+    charts.push(createBar("priceChart", ["3万以下", "3-5万", "5-10万", "10-20万", "20-50万", "50万以上"], [88, 74, 119, 109, 44, 0], "车辆数量", { showLabel: true, color: "#2563eb" }));
+    charts.push(createBar("brandChart", ["奥迪", "梅赛德斯-奔驰", "别克", "大众汽车", "宝马", "丰田", "大众", "帕萨特SVW", "梅赛德斯", "东风日产", "雷克萨斯", "凯迪拉克"], [58, 49, 37, 22, 22, 16, 16, 14, 12, 10, 7, 7], "车辆数量", { rotate: 25 }));
+    charts.push(createPie("colorChart", [
+      { name: "黑色", value: 215 },
+      { name: "白色", value: 101 },
+      { name: "灰色", value: 52 },
+      { name: "蓝色", value: 25 },
+      { name: "棕色", value: 15 },
+      { name: "红色", value: 15 },
+      { name: "黄色", value: 6 },
+      { name: "绿色", value: 3 },
+      { name: "未知", value: 2 }
+    ]));
+    charts.push(createPie("usageChart", [
+      { name: "非营运", value: 392 },
+      { name: "非运营", value: 41 },
+      { name: "营转非", value: 1 }
+    ]));
+    charts.push(createPie("mortgageChart", [
+      { name: "无抵押", value: 165 },
+      { name: "有抵押/待确认", value: 141 },
+      { name: "未知", value: 128 }
+    ]));
+    charts.push(createPie("seizureChart", [
+      { name: "已查封", value: 365 },
+      { name: "无查封", value: 69 }
+    ]));
+    charts.push(createBar("priceByBrandChart", ["奥迪", "梅赛德斯-奔驰", "别克", "宝马", "大众汽车", "丰田", "大众", "帕萨特SVW", "梅赛德斯", "东风日产"], [92773, 150871, 71723, 120147, 46713, 90921, 74888, 20333, 123146, 47649], "平均起拍价", { rotate: 20, yFormatter: value => "¥" + value.toLocaleString("zh-CN") }));
+
+    window.addEventListener("resize", () => charts.forEach(chart => chart.resize()));
+  </script>
+</body>
+</html>
